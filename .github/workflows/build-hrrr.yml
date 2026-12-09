@@ -40,6 +40,10 @@ jobs:
         continue-on-error: true
         run: python scripts/refresh_webcams.py --out dist/webcams.json --mirror-from https://dubjay.github.io/model-data/webcams.json
 
+      - name: Refresh 32-station SNOTEL telemetry bundle
+        continue-on-error: true
+        run: python scripts/refresh_snotel.py --out dist/snotel.json --mirror-from https://dubjay.github.io/model-data/snotel.json
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
