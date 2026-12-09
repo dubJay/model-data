@@ -49,9 +49,10 @@ CYCLE_HOURS = (0, 6, 12, 18)  # only synoptic cycles run to 48 h
 KEEP_CYCLES = 2
 LCC_LAT0, LCC_LON0 = 38.5, -97.5
 HRRR_PROJ4 = (
-    f"+proj=lambert_conformal_conic +lat_1={LCC_LAT0} +lat_2={LCC_LAT0} +lat_0={LCC_LAT0} "
+    f"+proj=lcc +lat_1={LCC_LAT0} +lat_2={LCC_LAT0} +lat_0={LCC_LAT0} "
     f"+lon_0={LCC_LON0} +a=6371229 +b=6371229 +units=m +no_defs"
 )
+HRRR_GEO_PROJ4 = "+proj=longlat +a=6371229 +b=6371229 +no_defs"
 MS_TO_MPH = 2.236936
 M_TO_IN = 39.370079
 M_TO_FT = 3.28084
@@ -276,7 +277,8 @@ class Warp:
         self.nj, self.ni = lats.shape
         self.uv_grid_relative = grid_rel
         lcc = CRS.from_proj4(HRRR_PROJ4)
-        to_lcc = Transformer.from_crs("EPSG:4326", lcc, always_xy=True)
+        hrrr_geo = CRS.from_proj4(HRRR_GEO_PROJ4)
+        to_lcc = Transformer.from_crs(hrrr_geo, lcc, always_xy=True)
         xs = to_lcc.transform(lons[0, :], lats[0, :])[0]   # x of first row
         ys = to_lcc.transform(lons[:, 0], lats[:, 0])[1]   # y of first column
         if not (np.all(np.diff(xs) > 0) and (np.all(np.diff(ys) > 0) or np.all(np.diff(ys) < 0))):
