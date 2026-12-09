@@ -133,6 +133,18 @@ def index_elements(record: dict | None) -> dict[str, list[dict]]:
     return {k: v[1] for k, v in by_code.items()}
 
 
+def latest_temp_stats(daily_rows: list[dict]) -> dict[str, float | str | None]:
+    for row in reversed(daily_rows):
+        if row["tmin"] is not None or row["tavg"] is not None or row["tmax"] is not None:
+            return {
+                "tempMinF": row["tmin"],
+                "tempAvgF": compute_tavg(row["tmin"], row["tavg"], row["tmax"]),
+                "tempMaxF": row["tmax"],
+                "tempStatsDate": row.get("date") or None,
+            }
+    return {"tempMinF": None, "tempAvgF": None, "tempMaxF": None, "tempStatsDate": None}
+
+
 def build_station_entry(triplet: str, daily_rec: dict | None, hourly_rec: dict | None) -> dict:
     daily_elems = index_elements(daily_rec)
     hourly_elems = index_elements(hourly_rec)
@@ -169,13 +181,7 @@ def build_station_entry(triplet: str, daily_rec: dict | None, hourly_rec: dict |
     daily_7 = all_daily[-7:]
 
     # Latest daily row with valid temp stats
-    temp_min = temp_avg = temp_max = None
-    for row in reversed(daily_7):
-        if row["tmin"] is not None or row["tavg"] is not None or row["tmax"] is not None:
-            temp_min = row["tmin"]
-            temp_avg = compute_tavg(row["tmin"], row["tavg"], row["tmax"])
-            temp_max = row["tmax"]
-            break
+    temp_stats = latest_temp_stats(daily_7)
 
     def latest_pt(elems: dict, code: str) -> dict | None:
         vals = elems.get(code, [])
@@ -204,16 +210,28 @@ def build_station_entry(triplet: str, daily_rec: dict | None, hourly_rec: dict |
     if swe_delta is None:
         swe_delta = daily_delta("WTEQ")
 
+    def sample_at(h_pt: dict | None, d_pt: dict | None) -> str | None:
+        if h_pt and h_pt.get("date"):
+            return h_pt["date"]
+        if d_pt and d_pt.get("date"):
+            return d_pt["date"]
+        return None
+
     latest = {
         "snowDepthIn": round1(h_snwd["value"]) if h_snwd else (round1(d_snwd["value"]) if d_snwd else None),
         "snowDepth24hDelta": snwd_delta,
+        "snowDepthAt": sample_at(h_snwd, d_snwd),
         "sweIn": round1(h_wteq["value"]) if h_wteq else (round1(d_wteq["value"]) if d_wteq else None),
         "swe24hDelta": swe_delta,
+        "sweAt": sample_at(h_wteq, d_wteq),
         "tempF": round1(h_tobs["value"]) if h_tobs else (round1(d_tobs["value"]) if d_tobs else None),
-        "tempMinF": temp_min,
-        "tempAvgF": temp_avg,
-        "tempMaxF": temp_max,
+        "tempAt": sample_at(h_tobs, d_tobs),
+        "tempMinF": temp_stats["tempMinF"],
+        "tempAvgF": temp_stats["tempAvgF"],
+        "tempMaxF": temp_stats["tempMaxF"],
+        "tempStatsDate": temp_stats["tempStatsDate"],
         "precipWyIn": round1(h_prec["value"]) if h_prec else (round1(d_prec["value"]) if d_prec else None),
+        "precipAt": sample_at(h_prec, d_prec),
         "date": latest_daily_date,
     }
 
