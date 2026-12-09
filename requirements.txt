@@ -1,0 +1,6 @@
+eccodes>=1.7
+numpy>=1.26
+scipy>=1.11
+pyproj>=3.6
+Pillow>=10.0
+requests>=2.31
