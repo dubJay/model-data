@@ -61,3 +61,17 @@ python scripts/build_hrrr.py --out dist --step 3     # quick test: 17 frames
 python -m http.server -d dist 8000
 ```
 For UI development without Python, use the synthetic data in `../model-data-sample/`.
+
+## Recalibrating WYDOT Webcam 3D Frustums
+
+Each WYDOT webcam view's calibrated pose (`bearingDeg`, `fovDeg`, `pitchDeg`) and 13-ray 10 m DEM frustum (`viewshedKm`) can be recalibrated whenever a camera is repaired, repointed, or added:
+
+```bash
+pip install -r requirements.txt
+# Recalibrate a single camera (e.g. once Green Rock Trailhead comes back online) and apply:
+python tools/calibrate_webcams.py --cam wydot-wy130-green-rock --overlays-dir /tmp/calib_overlays --apply
+
+# Batch-recalibrate all 11 WYDOT sites (uses tools/calibration_seeds.json for locked landmarks):
+python tools/calibrate_webcams.py --all --overlays-dir /tmp/calib_overlays --apply
+```
+The tool uses AWS Mapzen Terrarium `z=14` (~`6.86 m/px`, USGS 3DEP 1/3 arc-second backed) with a `5 m` 3D camera-frustum ray-march, detects offline WYDOT placeholder cards (`[OFFLINE]`), renders verification overlays into `--overlays-dir`, and with `--apply` updates both `../data/webcams.json` and `scripts/refresh_webcams.py` cleanly.

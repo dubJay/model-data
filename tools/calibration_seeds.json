@@ -1,0 +1,127 @@
+{
+  "_comment": "Deterministic pole & camera-pose calibration seeds for calibrate_webcams.py. Visually verified against live WYDOT images + 10m Terrarium z=14 DEM + OSM highways.",
+  "cameras": {
+    "wydot-us14-antelope-butte": {
+      "eyeHeightM": 8.0,
+      "views": {
+        "wydot-us14-antelope-butte-south": {
+          "pose": { "yawDeg": 182.0, "pitchDeg": -7.5, "hfovDeg": 56.0, "rollDeg": 0.0 }
+        },
+        "wydot-us14-antelope-butte-north": {
+          "pose": { "yawDeg": 12.0, "pitchDeg": -9.5, "hfovDeg": 48.0, "rollDeg": 0.0 }
+        }
+      }
+    },
+    "wydot-us14-granite-pass": {
+      "eyeHeightM": 8.0,
+      "views": {
+        "wydot-us14-granite-pass-southwest": {
+          "pose": { "yawDeg": 198.0, "pitchDeg": -6.5, "hfovDeg": 54.0, "rollDeg": 0.0 }
+        },
+        "wydot-us14-granite-pass-northeast": {
+          "pose": { "yawDeg": 14.0, "pitchDeg": -8.0, "hfovDeg": 54.0, "rollDeg": 0.0 }
+        }
+      }
+    },
+    "wydot-us14-burgess-jct": {
+      "eyeHeightM": 8.0,
+      "views": {
+        "wydot-us14-burgess-jct-south": {
+          "pose": { "yawDeg": 192.0, "pitchDeg": -5.5, "hfovDeg": 55.0, "rollDeg": 0.0 }
+        },
+        "wydot-us14-burgess-jct-north": {
+          "pose": { "yawDeg": 62.0, "pitchDeg": -13.5, "hfovDeg": 52.0, "rollDeg": 0.0 }
+        },
+        "wydot-us14-burgess-jct-us-14-a": {
+          "pose": { "yawDeg": 232.0, "pitchDeg": -4.5, "hfovDeg": 54.0, "rollDeg": 0.0 }
+        }
+      }
+    },
+    "wydot-us14-dayton": {
+      "eyeHeightM": 8.0,
+      "views": {
+        "wydot-us14-dayton-south": {
+          "pose": { "yawDeg": 218.0, "pitchDeg": -7.5, "hfovDeg": 54.0, "rollDeg": 0.0 }
+        },
+        "wydot-us14-dayton-north": {
+          "pose": { "yawDeg": 46.0, "pitchDeg": -8.0, "hfovDeg": 52.0, "rollDeg": 0.0 }
+        }
+      }
+    },
+    "wydot-us16-bighorn-county-line": {
+      "eyeHeightM": 8.0,
+      "views": {
+        "wydot-us16-bighorn-county-line-west": {
+          "pose": { "yawDeg": 179.3, "pitchDeg": -9.0, "hfovDeg": 52.0, "rollDeg": 0.0 }
+        },
+        "wydot-us16-bighorn-county-line-east": {
+          "pose": { "yawDeg": 10.5, "pitchDeg": -5.5, "hfovDeg": 51.1, "rollDeg": 0.0 }
+        }
+      }
+    },
+    "wydot-us16-powder-river-pass": {
+      "lat": 44.150365,
+      "lon": -107.074531,
+      "eyeHeightM": 8.5,
+      "note": "Shared pole s=+880m SE/East of MP 55.6 (~325m east of Powder River Pass summit), solved via joint 4-DOF 10m POC (East RMS 9.55px, West RMS 26.43px).",
+      "views": {
+        "wydot-us16-powder-river-pass-east": {
+          "pose": { "yawDeg": 57.59, "pitchDeg": -12.97, "hfovDeg": 39.59, "rollDeg": 4.72 }
+        },
+        "wydot-us16-powder-river-pass-west": {
+          "pose": { "yawDeg": 281.61, "pitchDeg": -7.63, "hfovDeg": 52.49, "rollDeg": -0.32 }
+        }
+      }
+    },
+    "wydot-wy130-cr406-saratoga": {
+      "eyeHeightM": 8.0,
+      "views": {
+        "wydot-wy130-cr406-saratoga-south": {
+          "pose": { "yawDeg": 185.0, "pitchDeg": -1.5, "hfovDeg": 54.0, "rollDeg": 0.0 }
+        },
+        "wydot-wy130-cr406-saratoga-north": {
+          "pose": { "yawDeg": 352.0, "pitchDeg": -2.0, "hfovDeg": 52.0, "rollDeg": 0.0 }
+        },
+        "wydot-wy130-cr406-saratoga-elk-mountain": {
+          "pose": { "yawDeg": 88.0, "pitchDeg": 2.8, "hfovDeg": 55.0, "rollDeg": 0.0 }
+        }
+      }
+    },
+    "wydot-wy230-woods-creek": {
+      "eyeHeightM": 8.0,
+      "views": {
+        "wydot-wy230-woods-creek-east": {
+          "pose": { "yawDeg": 84.0, "pitchDeg": -7.5, "hfovDeg": 48.0, "rollDeg": 0.0 }
+        },
+        "wydot-wy230-woods-creek-west": {
+          "pose": { "yawDeg": 260.0, "pitchDeg": -5.0, "hfovDeg": 48.0, "rollDeg": 0.0 }
+        }
+      }
+    },
+    "wydot-wy230-skyline": {
+      "eyeHeightM": 8.0,
+      "views": {
+        "wydot-wy230-skyline-west": {
+          "pose": { "yawDeg": 334.0, "pitchDeg": -5.5, "hfovDeg": 52.0, "rollDeg": 0.0 }
+        },
+        "wydot-wy230-skyline-east": {
+          "pose": { "yawDeg": 134.0, "pitchDeg": -1.5, "hfovDeg": 53.6, "rollDeg": 0.0 }
+        },
+        "wydot-wy230-skyline-colorado-mountain": {
+          "pose": { "yawDeg": 186.0, "pitchDeg": 3.0, "hfovDeg": 55.0, "rollDeg": 0.0 }
+        }
+      }
+    },
+    "wydot-wy789-overland-trail": {
+      "eyeHeightM": 8.0,
+      "views": {
+        "wydot-wy789-overland-trail-south": {
+          "pose": { "yawDeg": 178.0, "pitchDeg": -5.5, "hfovDeg": 54.0, "rollDeg": 0.0 }
+        },
+        "wydot-wy789-overland-trail-north": {
+          "pose": { "yawDeg": 357.0, "pitchDeg": -3.5, "hfovDeg": 55.0, "rollDeg": 0.0 }
+        }
+      }
+    }
+  }
+}
