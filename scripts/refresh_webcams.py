@@ -134,6 +134,40 @@ STATIC_CAMERAS = [
     },
 ]
 
+VIEWSHEDS_KM: dict[str, list[float]] = {
+    "wydot-us14-antelope-butte-south": [1.36, 1.32, 1.28, 1.28, 1.32, 1.0, 1.4, 1.44, 1.52, 1.6, 0.25, 0.25, 0.25],
+    "wydot-us14-antelope-butte-north": [0.32, 0.32, 0.32, 0.28, 2.28, 2.32, 2.16, 2.2, 2.2, 2.2, 2.24, 1.08, 1.12],
+    "wydot-us14-granite-pass-southwest": [1.16, 1.2, 1.2, 1.2, 1.16, 1.16, 2.48, 0.28, 0.28, 0.32, 0.96, 0.88, 0.84],
+    "wydot-us14-granite-pass-northeast": [1.68, 1.72, 1.76, 2.52, 3.28, 3.36, 5.76, 5.6, 5.36, 0.88, 0.92, 0.92, 0.88],
+    "wydot-us14-burgess-jct-south": [0.68, 0.68, 0.68, 0.72, 0.8, 1.64, 1.76, 0.64, 0.64, 0.64, 0.64, 0.68, 0.68],
+    "wydot-us14-burgess-jct-north": [1.12, 2.0, 1.92, 1.88, 1.92, 1.88, 1.52, 1.44, 1.4, 1.36, 1.4, 1.2, 1.12],
+    "wydot-us14-burgess-jct-us-14-a": [0.64, 0.64, 0.64, 0.64, 0.64, 0.68, 0.68, 0.68, 0.68, 0.68, 0.68, 0.68, 0.68],
+    "wydot-us14-dayton-south": [0.25, 0.25, 1.0, 0.64, 1.16, 0.92, 0.92, 1.96, 2.2, 2.24, 2.2, 4.08, 4.56],
+    "wydot-us14-dayton-north": [2.16, 2.0, 3.0, 3.16, 3.28, 5.52, 5.44, 5.68, 5.8, 1.84, 2.16, 6.0, 6.0],
+    "wydot-us16-bighorn-county-line-west": [0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.72, 0.72, 1.84, 1.8, 1.72, 1.12, 1.52],
+    "wydot-us16-bighorn-county-line-east": [4.0, 3.76, 4.48, 1.76, 1.72, 0.56, 0.6, 0.56, 0.56, 0.52, 0.52, 0.52, 0.4],
+    "wydot-us16-powder-river-pass-east": [0.48, 0.44, 0.4, 0.36, 0.4, 0.44, 0.52, 0.52, 0.52, 0.48, 0.48, 0.48, 0.68],
+    "wydot-us16-powder-river-pass-west": [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25],
+    "wydot-wy130-green-rock-west": [0.72, 0.76, 0.8, 0.25, 0.25, 0.25, 0.25, 0.25, 2.32, 0.88, 0.88, 0.8, 0.64],
+    "wydot-wy130-green-rock-east": [0.48, 0.48, 0.48, 0.52, 0.52, 0.6, 0.6, 1.36, 1.4, 0.92, 0.88, 0.56, 0.52],
+    "wydot-wy130-cr406-saratoga-south": [2.52, 2.44, 2.08, 1.84, 1.48, 1.24, 6.0, 3.24, 2.56, 2.2, 1.76, 3.88, 3.48],
+    "wydot-wy130-cr406-saratoga-north": [1.24, 1.32, 1.48, 1.6, 2.72, 1.08, 0.92, 4.64, 5.2, 5.24, 5.28, 6.0, 6.0],
+    "wydot-wy130-cr406-saratoga-elk-mountain": [15.0, 11.32, 12.36, 15.0, 11.0, 9.92, 12.64, 15.0, 8.48, 9.28, 10.8, 15.0, 15.0],
+    "wydot-wy230-woods-creek-east": [2.52, 2.8, 2.4, 2.64, 2.68, 2.48, 3.36, 2.04, 3.08, 2.84, 2.6, 2.28, 2.0],
+    "wydot-wy230-woods-creek-west": [1.92, 2.52, 2.52, 2.6, 2.48, 5.0, 5.16, 2.92, 4.0, 2.64, 2.6, 2.4, 2.36],
+    "wydot-wy230-skyline-west": [0.6, 0.64, 1.44, 1.6, 2.92, 2.64, 3.48, 1.6, 1.28, 1.24, 1.24, 1.52, 2.0],
+    "wydot-wy230-skyline-east": [0.28, 0.32, 0.32, 0.36, 0.36, 0.4, 0.72, 0.68, 0.68, 0.68, 1.32, 1.0, 1.0],
+    "wydot-wy230-skyline-colorado-mountain": [1.0, 0.96, 1.04, 1.08, 1.12, 0.68, 0.68, 0.68, 0.68, 0.68, 0.64, 0.6, 0.6],
+    "wydot-wy789-overland-trail-south": [1.24, 1.32, 1.4, 2.96, 3.72, 3.84, 6.0, 6.0, 1.4, 1.68, 1.84, 1.96, 1.36],
+    "wydot-wy789-overland-trail-north": [4.16, 1.48, 0.4, 0.36, 0.36, 0.36, 0.36, 0.36, 0.36, 0.36, 0.36, 0.36, 0.36],
+    "snowy-range-snow-cam": [0.48, 0.48, 0.48, 0.48, 0.48, 0.48, 0.48, 0.48, 0.48, 0.48, 0.48, 0.48, 0.48],
+    "snowy-range-base": [0.6, 0.6, 0.64, 0.68, 0.76, 0.76, 0.64, 0.76, 0.76, 0.76, 0.8, 0.6, 0.25],
+    "snowy-range-sundance": [0.25, 0.25, 0.25, 0.25, 0.25, 0.28, 0.72, 0.76, 0.72, 0.68, 0.6, 0.4, 0.4],
+    "snowy-range-chute": [0.64, 0.76, 0.76, 0.64, 0.64, 0.76, 0.76, 0.76, 0.8, 0.8, 0.25, 0.25, 0.25],
+    "snowy-range-colt": [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.28, 0.28, 0.25, 0.6, 0.6, 0.64, 0.68],
+    "antelope-butte-powstick": [1.04, 1.0, 0.88, 0.88, 0.84, 0.8, 0.68, 0.68, 0.64, 0.64, 0.64, 0.64, 0.4],
+}
+
 TR_RE = re.compile(r"<tr[^>]*>.*?</tr>", re.IGNORECASE | re.DOTALL)
 LINK_RE = re.compile(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', re.IGNORECASE | re.DOTALL)
 TAG_RE = re.compile(r"<[^>]+>")
@@ -220,15 +254,19 @@ def parse_wydot_cameras(page_html: str) -> list[dict]:
                 continue
             full_label = re.sub(r"\s+", " ", html.unescape(TAG_RE.sub(" ", raw_txt))).strip()
             lbl = short_view_label(full_label)
-            views.append({
-                "id": f"{spec['id']}-{slugify(lbl)}",
+            vid = f"{spec['id']}-{slugify(lbl)}"
+            view_entry = {
+                "id": vid,
                 "label": lbl,
                 "type": "image",
                 "url": f"{WYDOT_BASE}{href}",
                 "bearingDeg": infer_bearing(lbl, spec.get("bearings")),
                 "fovDeg": 55,
                 "rangeKm": spec.get("rangeKm", 4.5),
-            })
+            }
+            if vid in VIEWSHEDS_KM:
+                view_entry["viewshedKm"] = VIEWSHEDS_KM[vid]
+            views.append(view_entry)
 
         if not views:
             continue
@@ -247,6 +285,21 @@ def parse_wydot_cameras(page_html: str) -> list[dict]:
             "views": views,
         })
     return cameras
+
+
+def attach_static_viewsheds(static_cams: list[dict]) -> list[dict]:
+    out: list[dict] = []
+    for cam in static_cams:
+        c = dict(cam)
+        views = []
+        for v in cam.get("views", []):
+            ve = dict(v)
+            if ve["id"] in VIEWSHEDS_KM:
+                ve["viewshedKm"] = VIEWSHEDS_KM[ve["id"]]
+            views.append(ve)
+        c["views"] = views
+        out.append(c)
+    return out
 
 
 def write_json_atomic(path: str, payload: dict) -> None:
@@ -272,7 +325,7 @@ def main() -> int:
         payload = {
             "schemaVersion": 1,
             "generatedAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "cameras": wydot_cams + STATIC_CAMERAS,
+            "cameras": wydot_cams + attach_static_viewsheds(STATIC_CAMERAS),
         }
         write_json_atomic(args.out, payload)
         total_views = sum(len(c["views"]) for c in payload["cameras"])
