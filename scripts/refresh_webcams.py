@@ -60,7 +60,7 @@ WYDOT_SITES = [
     dict(
         id="wydot-wy130-green-rock", match="Green Rock Trailhead", name="WY-130 Green Rock Trailhead",
         route="WY-130", milepost=33.90, zoneId="snowy-range", lat=41.34886, lon=-106.21645, elevationFt=9920,
-        bearings={"west": 293, "east": 98, "road surface": None},
+        bearings={"west": 293, "east": 98, "road surface": None}, rangeKm=2.25,
     ),
     dict(
         id="wydot-wy130-cr406-saratoga", match="County Road 406", name="WY-130 CR 406 (Saratoga)",
@@ -227,7 +227,7 @@ def parse_wydot_cameras(page_html: str) -> list[dict]:
                 "url": f"{WYDOT_BASE}{href}",
                 "bearingDeg": infer_bearing(lbl, spec.get("bearings")),
                 "fovDeg": 55,
-                "rangeKm": 4.5,
+                "rangeKm": spec.get("rangeKm", 4.5),
             })
 
         if not views:
