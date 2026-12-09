@@ -485,6 +485,24 @@ def render_verification_overlay(
     out.save(out_path, format="PNG")
 
 
+def smooth_range_km(viewshed_km: list[float]) -> float:
+    """Compute smooth circular-arc cone radius from 13-ray 10 m 3D frustum viewshed.
+
+    Takes the 75th percentile (p75) of the 13-ray frustum distances, rounds to
+    the nearest 0.05 km, and clamps to [0.25 km, 12.0 km].
+    """
+    vals = sorted(float(v) for v in viewshed_km if v is not None)
+    if not vals:
+        return 1.5
+    pos = 0.75 * (len(vals) - 1)
+    lo = int(math.floor(pos))
+    hi = min(len(vals) - 1, lo + 1)
+    frac = pos - lo
+    p75 = vals[lo] * (1.0 - frac) + vals[hi] * frac
+    rounded = round(p75 * 20.0) / 20.0
+    return round(max(0.25, min(12.0, rounded)), 2)
+
+
 def apply_calibration(webcams_doc: dict, results: dict) -> None:
     for cam in webcams_doc["cameras"]:
         res = results.get(cam["id"])
@@ -499,22 +517,21 @@ def apply_calibration(webcams_doc: dict, results: dict) -> None:
             v["bearingDeg"] = round(vr["yaw"], 1)
             v["fovDeg"] = round(vr["hfov"], 1)
             v["pitchDeg"] = round(vr["pitch"], 1)
-            v["viewshedKm"] = vr["viewshed_km"]
+            v["rangeKm"] = vr["range_km"]
+            v.pop("viewshedKm", None)
     webcams_doc["generatedAt"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     WEBCAMS_JSON.write_text(json.dumps(webcams_doc, indent=2) + "\n", encoding="utf-8")
 
     py = REFRESH_PY.read_text(encoding="utf-8")
-    vmap: dict[str, list[float]] = {}
     pmap: dict[str, dict[str, float]] = {}
     for c in webcams_doc["cameras"]:
         for v in c["views"]:
-            if v.get("viewshedKm"):
-                vmap[v["id"]] = v["viewshedKm"]
             if c.get("provider") == "WYDOT" and v.get("bearingDeg") is not None:
                 pmap[v["id"]] = {
                     "bearingDeg": v["bearingDeg"],
                     "fovDeg": v["fovDeg"],
                     "pitchDeg": v["pitchDeg"],
+                    "rangeKm": v["rangeKm"],
                 }
 
     for cam_id, res in results.items():
@@ -523,31 +540,20 @@ def apply_calibration(webcams_doc: dict, results: dict) -> None:
             raise RuntimeError(f"Could not find {cam_id} lat/lon in {REFRESH_PY}")
         py = pat.sub(rf'\g<1>{res["lat"]:.6f}\g<3>{res["lon"]:.6f}', py, count=1)
 
-    v_lines = ["VIEWSHEDS_KM: dict[str, list[float]] = {"] + [f'    "{k}": {v},' for k, v in vmap.items()] + ["}"]
     p_lines = ["CALIBRATED_POSES: dict[str, dict[str, float]] = {"] + [
-        f'    "{k}": {{"bearingDeg": {v["bearingDeg"]}, "fovDeg": {v["fovDeg"]}, "pitchDeg": {v["pitchDeg"]}}},'
+        (
+            f'    "{k}": {{"bearingDeg": {v["bearingDeg"]}, "fovDeg": {v["fovDeg"]}, '
+            f'"pitchDeg": {v["pitchDeg"]}, "rangeKm": {v["rangeKm"]}}},'
+        )
         for k, v in pmap.items()
     ] + ["}"]
-    combined = "\n".join(v_lines) + "\n\n" + "\n".join(p_lines) + "\n"
-    if "CALIBRATED_POSES:" in py:
-        py = re.sub(r"VIEWSHEDS_KM:.*?CALIBRATED_POSES:.*?\n\}\n", combined, py, flags=re.DOTALL)
+    poses_block = "\n".join(p_lines) + "\n"
+    if "VIEWSHEDS_KM:" in py and "CALIBRATED_POSES:" in py:
+        py = re.sub(r"VIEWSHEDS_KM:.*?CALIBRATED_POSES:.*?\n\}\n", poses_block, py, flags=re.DOTALL)
+    elif "CALIBRATED_POSES:" in py:
+        py = re.sub(r"CALIBRATED_POSES:.*?\n\}\n", poses_block, py, flags=re.DOTALL)
     else:
-        py = re.sub(r"VIEWSHEDS_KM:.*?\n\}\n", combined, py, flags=re.DOTALL)
-
-    if "if vid in CALIBRATED_POSES:" not in py:
-        anchor = '            if vid in VIEWSHEDS_KM:\n                view_entry["viewshedKm"] = VIEWSHEDS_KM[vid]'
-        repl = (
-            '            if vid in CALIBRATED_POSES:\n'
-            '                pose = CALIBRATED_POSES[vid]\n'
-            '                view_entry["bearingDeg"] = pose["bearingDeg"]\n'
-            '                view_entry["fovDeg"] = pose["fovDeg"]\n'
-            '                view_entry["pitchDeg"] = pose["pitchDeg"]\n'
-            '            if vid in VIEWSHEDS_KM:\n'
-            '                view_entry["viewshedKm"] = VIEWSHEDS_KM[vid]'
-        )
-        if anchor not in py:
-            raise RuntimeError(f"VIEWSHEDS_KM anchor missing in {REFRESH_PY}")
-        py = py.replace(anchor, repl, 1)
+        raise RuntimeError(f"CALIBRATED_POSES block missing in {REFRESH_PY}")
 
     REFRESH_PY.write_text(py, encoding="utf-8")
 
@@ -639,24 +645,24 @@ def main() -> int:
             if offline:
                 yaw, hfov, pitch = float(view["bearingDeg"]), float(view.get("fovDeg") or 55.0), 0.0
                 vfov, vs = frustum_viewshed_10m(dem, lat, lon, eye_z, yaw, pitch, hfov, 800, 450, max_km)
-                svs = sorted(vs)
-                cam_views_res[view["id"]] = {"yaw": yaw, "pitch": pitch, "hfov": hfov, "vfov": vfov, "viewshed_km": vs, "status": "OFFLINE"}
-                print(f"| {cam['name']} — {view['label']} | [OFFLINE] | {yaw:.1f} | {pitch:.1f} | {hfov:.1f} | {vfov:.1f} | {svs[6]:.2f} / {svs[-1]:.2f} | 10m DEM horizontal fallback |")
+                rng = smooth_range_km(vs)
+                cam_views_res[view["id"]] = {"yaw": yaw, "pitch": pitch, "hfov": hfov, "vfov": vfov, "range_km": rng, "status": "OFFLINE"}
+                print(f"| {cam['name']} — {view['label']} | [OFFLINE] | {yaw:.1f} | {pitch:.1f} | {hfov:.1f} | {vfov:.1f} | {rng:.2f} km | 10m DEM horizontal fallback |")
                 continue
 
             w, h = img.size
             pose = fit_hybrid_pose(arr, sky360, polylines, eye_z, float(view["bearingDeg"]), is_overlook, v_seed)
             vfov, vs = frustum_viewshed_10m(dem, lat, lon, eye_z, pose["yaw"], pose["pitch"], pose["hfov"], w, h, max_km)
-            svs = sorted(vs)
-            cam_views_res[view["id"]] = {"yaw": pose["yaw"], "pitch": pose["pitch"], "hfov": pose["hfov"], "vfov": vfov, "viewshed_km": vs, "status": "OK"}
+            rng = smooth_range_km(vs)
+            cam_views_res[view["id"]] = {"yaw": pose["yaw"], "pitch": pose["pitch"], "hfov": pose["hfov"], "vfov": vfov, "range_km": rng, "status": "OK"}
 
             if args.overlays_dir:
                 out_png = args.overlays_dir / f"{view['id']}_overlay.png"
-                hud = f"{cam['name']} {view['label']} | YAW={pose['yaw']:.1f} PITCH={pose['pitch']:.1f} HFOV={pose['hfov']:.1f} | MED={svs[6]:.2f}KM"
+                hud = f"{cam['name']} {view['label']} | YAW={pose['yaw']:.1f} PITCH={pose['pitch']:.1f} HFOV={pose['hfov']:.1f} | RANGE={rng:.2f}KM"
                 render_verification_overlay(img, out_png, sky360, polylines, eye_z, pose, hud)
 
             note = f"{pose['mode']} skyRMS={pose['sky_rms']}px" if pose.get("sky_rms") is not None else pose["mode"]
-            print(f"| {cam['name']} — {view['label']} | OK | {pose['yaw']:.1f} | {pose['pitch']:.1f} | {pose['hfov']:.1f} | {vfov:.1f} | {svs[6]:.2f} / {svs[-1]:.2f} | {note} |")
+            print(f"| {cam['name']} — {view['label']} | OK | {pose['yaw']:.1f} | {pose['pitch']:.1f} | {pose['hfov']:.1f} | {vfov:.1f} | {rng:.2f} km | {note} |")
 
         results[cam["id"]] = {"lat": lat, "lon": lon, "eye_h": eye_h, "views": cam_views_res}
 

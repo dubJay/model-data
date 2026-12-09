@@ -129,66 +129,37 @@ STATIC_CAMERAS = [
         "views": [
             {"id": "antelope-butte-powstick", "label": "Pow Stick Live", "type": "iframe",
              "url": "https://www.ipcamlive.com/antelopebuttepowstick",
-             "bearingDeg": 172, "fovDeg": 50, "rangeKm": 1.2},
+             "bearingDeg": 172, "fovDeg": 50, "rangeKm": 0.9},
         ],
     },
 ]
 
-VIEWSHEDS_KM: dict[str, list[float]] = {
-    "wydot-us14-antelope-butte-south": [1.56, 1.49, 1.38, 1.35, 1.32, 1.29, 1.34, 1.21, 1.42, 1.47, 0.17, 0.18, 0.19],
-    "wydot-us14-antelope-butte-north": [1.77, 1.84, 1.79, 1.78, 1.86, 1.89, 1.8, 1.09, 0.97, 0.84, 0.84, 0.83, 0.84],
-    "wydot-us14-granite-pass-southwest": [1.17, 1.14, 1.22, 1.23, 1.21, 1.2, 1.19, 0.34, 0.32, 0.31, 0.32, 0.33, 0.37],
-    "wydot-us14-granite-pass-northeast": [0.92, 0.96, 1.88, 1.93, 3.32, 5.65, 5.54, 5.39, 0.93, 0.92, 0.91, 0.92, 0.87],
-    "wydot-us14-burgess-jct-south": [0.76, 0.73, 0.69, 0.68, 0.71, 0.73, 0.8, 0.71, 0.66, 0.65, 0.64, 0.65, 0.66],
-    "wydot-us14-burgess-jct-north": [1.83, 1.96, 1.57, 1.51, 1.44, 1.4, 1.39, 1.39, 1.18, 1.12, 2.09, 1.95, 2.04],
-    "wydot-us14-burgess-jct-us-14-a": [0.64, 0.64, 0.65, 0.65, 0.68, 0.69, 0.68, 0.67, 0.69, 0.7, 0.67, 0.67, 0.67],
-    "wydot-us14-dayton-south": [0.14, 0.14, 0.17, 0.67, 0.66, 0.92, 0.93, 0.92, 1.96, 1.79, 2.25, 2.22, 4.09],
-    "wydot-us14-dayton-north": [2.02, 3.07, 3.17, 3.24, 3.5, 5.52, 1.38, 5.91, 1.87, 2.1, 0.21, 0.2, 0.16],
-    "wydot-us16-bighorn-county-line-west": [0.38, 0.4, 0.42, 0.44, 0.46, 0.5, 0.52, 0.54, 0.57, 0.67, 0.76, 0.76, 1.46],
-    "wydot-us16-bighorn-county-line-east": [3.75, 4.47, 0.57, 1.68, 0.66, 0.58, 0.58, 0.58, 0.56, 0.51, 0.5, 0.51, 0.42],
-    "wydot-us16-powder-river-pass-east": [0.08, 0.09, 0.1, 0.12, 0.14, 0.21, 0.34, 0.36, 0.75, 0.76, 0.78, 0.81, 0.84],
-    "wydot-us16-powder-river-pass-west": [0.47, 0.44, 0.4, 0.34, 0.3, 0.3, 0.19, 0.14, 0.11, 0.1, 0.08, 0.07, 0.07],
-    "wydot-wy130-green-rock-west": [0.74, 0.77, 0.15, 0.13, 0.12, 0.13, 0.15, 0.17, 0.87, 0.88, 0.87, 0.81, 0.59],
-    "wydot-wy130-green-rock-east": [0.48, 0.51, 0.52, 0.52, 0.51, 0.59, 0.61, 0.61, 1.0, 0.96, 0.56, 0.6, 0.57],
-    "wydot-wy130-cr406-saratoga-south": [3.4, 2.59, 2.57, 2.54, 2.15, 1.94, 1.5, 1.29, 2.11, 3.54, 2.88, 2.36, 2.2],
-    "wydot-wy130-cr406-saratoga-north": [0.73, 0.76, 1.01, 1.24, 1.35, 1.53, 1.59, 1.15, 0.93, 0.85, 0.87, 5.0, 4.94],
-    "wydot-wy130-cr406-saratoga-elk-mountain": [3.76, 3.27, 5.43, 10.97, 11.0, 9.88, 11.96, 5.32, 8.49, 9.28, 10.83, 15.0, 15.0],
-    "wydot-wy230-woods-creek-east": [1.85, 0.71, 2.81, 0.57, 0.56, 0.56, 0.55, 0.55, 2.21, 2.06, 2.91, 2.62, 2.38],
-    "wydot-wy230-woods-creek-west": [2.52, 2.59, 2.49, 3.31, 4.47, 2.67, 2.91, 3.32, 2.6, 2.41, 2.45, 2.33, 2.32],
-    "wydot-wy230-skyline-west": [0.69, 1.55, 1.79, 2.61, 3.4, 1.61, 1.3, 1.24, 1.22, 1.2, 1.18, 0.69, 0.41],
-    "wydot-wy230-skyline-east": [0.3, 0.33, 0.35, 0.37, 0.39, 0.4, 0.43, 0.71, 0.68, 0.7, 0.73, 1.04, 0.47],
-    "wydot-wy230-skyline-colorado-mountain": [1.02, 0.99, 1.02, 1.07, 1.13, 0.69, 0.68, 0.69, 0.71, 0.69, 0.68, 0.65, 0.6],
-    "wydot-wy789-overland-trail-south": [1.26, 1.38, 1.42, 3.0, 3.73, 3.87, 6.0, 1.44, 1.39, 1.39, 1.42, 1.37, 1.34],
-    "wydot-wy789-overland-trail-north": [0.3, 1.4, 0.39, 0.39, 0.37, 0.37, 0.36, 0.38, 0.36, 0.36, 0.37, 0.37, 0.38],
-    "antelope-butte-powstick": [1.04, 1.0, 0.88, 0.88, 0.84, 0.8, 0.68, 0.68, 0.64, 0.64, 0.64, 0.64, 0.4],
-}
-
 CALIBRATED_POSES: dict[str, dict[str, float]] = {
-    "wydot-us14-antelope-butte-south": {"bearingDeg": 182.0, "fovDeg": 56.0, "pitchDeg": -7.5},
-    "wydot-us14-antelope-butte-north": {"bearingDeg": 12.0, "fovDeg": 48.0, "pitchDeg": -9.5},
-    "wydot-us14-granite-pass-southwest": {"bearingDeg": 198.0, "fovDeg": 54.0, "pitchDeg": -6.5},
-    "wydot-us14-granite-pass-northeast": {"bearingDeg": 14.0, "fovDeg": 54.0, "pitchDeg": -8.0},
-    "wydot-us14-burgess-jct-south": {"bearingDeg": 192.0, "fovDeg": 55.0, "pitchDeg": -5.5},
-    "wydot-us14-burgess-jct-north": {"bearingDeg": 62.0, "fovDeg": 52.0, "pitchDeg": -13.5},
-    "wydot-us14-burgess-jct-us-14-a": {"bearingDeg": 232.0, "fovDeg": 54.0, "pitchDeg": -4.5},
-    "wydot-us14-dayton-south": {"bearingDeg": 218.0, "fovDeg": 54.0, "pitchDeg": -7.5},
-    "wydot-us14-dayton-north": {"bearingDeg": 46.0, "fovDeg": 52.0, "pitchDeg": -8.0},
-    "wydot-us16-bighorn-county-line-west": {"bearingDeg": 179.3, "fovDeg": 52.0, "pitchDeg": -9.0},
-    "wydot-us16-bighorn-county-line-east": {"bearingDeg": 10.5, "fovDeg": 51.1, "pitchDeg": -5.5},
-    "wydot-us16-powder-river-pass-east": {"bearingDeg": 57.6, "fovDeg": 39.6, "pitchDeg": -13.0},
-    "wydot-us16-powder-river-pass-west": {"bearingDeg": 281.6, "fovDeg": 52.5, "pitchDeg": -7.6},
-    "wydot-wy130-green-rock-west": {"bearingDeg": 293.0, "fovDeg": 55.0, "pitchDeg": 0.0},
-    "wydot-wy130-green-rock-east": {"bearingDeg": 98.0, "fovDeg": 55.0, "pitchDeg": 0.0},
-    "wydot-wy130-cr406-saratoga-south": {"bearingDeg": 185.0, "fovDeg": 54.0, "pitchDeg": -1.5},
-    "wydot-wy130-cr406-saratoga-north": {"bearingDeg": 352.0, "fovDeg": 52.0, "pitchDeg": -2.0},
-    "wydot-wy130-cr406-saratoga-elk-mountain": {"bearingDeg": 88.0, "fovDeg": 55.0, "pitchDeg": 2.8},
-    "wydot-wy230-woods-creek-east": {"bearingDeg": 84.0, "fovDeg": 48.0, "pitchDeg": -7.5},
-    "wydot-wy230-woods-creek-west": {"bearingDeg": 260.0, "fovDeg": 48.0, "pitchDeg": -5.0},
-    "wydot-wy230-skyline-west": {"bearingDeg": 334.0, "fovDeg": 52.0, "pitchDeg": -5.5},
-    "wydot-wy230-skyline-east": {"bearingDeg": 134.0, "fovDeg": 53.6, "pitchDeg": -1.5},
-    "wydot-wy230-skyline-colorado-mountain": {"bearingDeg": 186.0, "fovDeg": 55.0, "pitchDeg": 3.0},
-    "wydot-wy789-overland-trail-south": {"bearingDeg": 178.0, "fovDeg": 54.0, "pitchDeg": -5.5},
-    "wydot-wy789-overland-trail-north": {"bearingDeg": 357.0, "fovDeg": 55.0, "pitchDeg": -3.5},
+    "wydot-us14-antelope-butte-south": {"bearingDeg": 182.0, "fovDeg": 56.0, "pitchDeg": -7.5, "rangeKm": 1.4},
+    "wydot-us14-antelope-butte-north": {"bearingDeg": 12.0, "fovDeg": 48.0, "pitchDeg": -9.5, "rangeKm": 1.8},
+    "wydot-us14-granite-pass-southwest": {"bearingDeg": 198.0, "fovDeg": 54.0, "pitchDeg": -6.5, "rangeKm": 1.2},
+    "wydot-us14-granite-pass-northeast": {"bearingDeg": 14.0, "fovDeg": 54.0, "pitchDeg": -8.0, "rangeKm": 3.3},
+    "wydot-us14-burgess-jct-south": {"bearingDeg": 192.0, "fovDeg": 55.0, "pitchDeg": -5.5, "rangeKm": 0.75},
+    "wydot-us14-burgess-jct-north": {"bearingDeg": 62.0, "fovDeg": 52.0, "pitchDeg": -13.5, "rangeKm": 1.95},
+    "wydot-us14-burgess-jct-us-14-a": {"bearingDeg": 232.0, "fovDeg": 54.0, "pitchDeg": -4.5, "rangeKm": 0.7},
+    "wydot-us14-dayton-south": {"bearingDeg": 218.0, "fovDeg": 54.0, "pitchDeg": -7.5, "rangeKm": 1.95},
+    "wydot-us14-dayton-north": {"bearingDeg": 46.0, "fovDeg": 52.0, "pitchDeg": -8.0, "rangeKm": 3.25},
+    "wydot-us16-bighorn-county-line-west": {"bearingDeg": 179.3, "fovDeg": 52.0, "pitchDeg": -9.0, "rangeKm": 0.65},
+    "wydot-us16-bighorn-county-line-east": {"bearingDeg": 10.5, "fovDeg": 51.1, "pitchDeg": -5.5, "rangeKm": 0.65},
+    "wydot-us16-powder-river-pass-east": {"bearingDeg": 57.6, "fovDeg": 39.6, "pitchDeg": -13.0, "rangeKm": 0.75},
+    "wydot-us16-powder-river-pass-west": {"bearingDeg": 281.6, "fovDeg": 52.5, "pitchDeg": -7.6, "rangeKm": 0.35},
+    "wydot-wy130-green-rock-west": {"bearingDeg": 293.0, "fovDeg": 55.0, "pitchDeg": 0.0, "rangeKm": 0.8},
+    "wydot-wy130-green-rock-east": {"bearingDeg": 98.0, "fovDeg": 55.0, "pitchDeg": 0.0, "rangeKm": 0.6},
+    "wydot-wy130-cr406-saratoga-south": {"bearingDeg": 185.0, "fovDeg": 54.0, "pitchDeg": -1.5, "rangeKm": 2.6},
+    "wydot-wy130-cr406-saratoga-north": {"bearingDeg": 352.0, "fovDeg": 52.0, "pitchDeg": -2.0, "rangeKm": 1.55},
+    "wydot-wy130-cr406-saratoga-elk-mountain": {"bearingDeg": 88.0, "fovDeg": 55.0, "pitchDeg": 2.8, "rangeKm": 11.0},
+    "wydot-wy230-woods-creek-east": {"bearingDeg": 84.0, "fovDeg": 48.0, "pitchDeg": -7.5, "rangeKm": 2.4},
+    "wydot-wy230-woods-creek-west": {"bearingDeg": 260.0, "fovDeg": 48.0, "pitchDeg": -5.0, "rangeKm": 2.9},
+    "wydot-wy230-skyline-west": {"bearingDeg": 334.0, "fovDeg": 52.0, "pitchDeg": -5.5, "rangeKm": 1.6},
+    "wydot-wy230-skyline-east": {"bearingDeg": 134.0, "fovDeg": 53.6, "pitchDeg": -1.5, "rangeKm": 0.7},
+    "wydot-wy230-skyline-colorado-mountain": {"bearingDeg": 186.0, "fovDeg": 55.0, "pitchDeg": 3.0, "rangeKm": 1.0},
+    "wydot-wy789-overland-trail-south": {"bearingDeg": 178.0, "fovDeg": 54.0, "pitchDeg": -5.5, "rangeKm": 3.0},
+    "wydot-wy789-overland-trail-north": {"bearingDeg": 357.0, "fovDeg": 55.0, "pitchDeg": -3.5, "rangeKm": 0.4},
 }
 
 TR_RE = re.compile(r"<tr[^>]*>.*?</tr>", re.IGNORECASE | re.DOTALL)
@@ -292,8 +263,7 @@ def parse_wydot_cameras(page_html: str) -> list[dict]:
                 view_entry["bearingDeg"] = pose["bearingDeg"]
                 view_entry["fovDeg"] = pose["fovDeg"]
                 view_entry["pitchDeg"] = pose["pitchDeg"]
-            if vid in VIEWSHEDS_KM:
-                view_entry["viewshedKm"] = VIEWSHEDS_KM[vid]
+                view_entry["rangeKm"] = pose["rangeKm"]
             views.append(view_entry)
 
         if not views:
@@ -314,20 +284,6 @@ def parse_wydot_cameras(page_html: str) -> list[dict]:
         })
     return cameras
 
-
-def attach_static_viewsheds(static_cams: list[dict]) -> list[dict]:
-    out: list[dict] = []
-    for cam in static_cams:
-        c = dict(cam)
-        views = []
-        for v in cam.get("views", []):
-            ve = dict(v)
-            if ve["id"] in VIEWSHEDS_KM:
-                ve["viewshedKm"] = VIEWSHEDS_KM[ve["id"]]
-            views.append(ve)
-        c["views"] = views
-        out.append(c)
-    return out
 
 
 def write_json_atomic(path: str, payload: dict) -> None:
@@ -353,7 +309,7 @@ def main() -> int:
         payload = {
             "schemaVersion": 1,
             "generatedAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "cameras": wydot_cams + attach_static_viewsheds(STATIC_CAMERAS),
+            "cameras": wydot_cams + STATIC_CAMERAS,
         }
         write_json_atomic(args.out, payload)
         total_views = sum(len(c["views"]) for c in payload["cameras"])
