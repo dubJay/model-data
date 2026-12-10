@@ -2,8 +2,13 @@ name: Build HRRR forecast frames
 
 on:
   schedule:
-    - cron: "15 2,8,14,20 * * *"   # ~2h15m after each synoptic HRRR cycle (00/06/12/18z)
+    - cron: "15 */2 * * *"   # Every 2h at :15; skips HRRR GRIB2 rebuild when synoptic 00/06/12/18z cycle is unchanged
   workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: "Force full HRRR GRIB2 rebuild even if the latest synoptic cycle is already live"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,7 +39,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Build latest complete HRRR cycle
-        run: python scripts/build_hrrr.py --out dist --mirror-from https://dubjay.github.io/model-data   # exits non-zero (nothing deployed) on any failure
+        run: python scripts/build_hrrr.py --out dist --mirror-from https://dubjay.github.io/model-data ${{ inputs.force_rebuild == true && '--force-rebuild' || '' }}   # exits non-zero (nothing deployed) on any failure
 
       - name: Refresh WYDOT & ski-area webcams catalog
         continue-on-error: true

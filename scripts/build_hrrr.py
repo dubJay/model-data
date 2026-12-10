@@ -578,6 +578,116 @@ def layer_manifest(lid: str, cycle: str, missing: list[int]) -> dict:
     return entry
 
 
+def try_mirror_unchanged_cycle(
+    base_url: str,
+    out_dir: str,
+    cycle: str,
+    fhs: list[int],
+    workers: int,
+) -> bool:
+    """Fast path: if `cycle` is already published on `base_url` with an identical build contract,
+    mirror and verify all PNGs + manifest.json from `base_url` and skip the AWS GRIB2 rebuild.
+
+    Returns True only when every single expected PNG and manifest.json is mirrored & validated;
+    otherwise cleans up `cycle_dir` and returns False so main() falls back to a full GRIB2 build.
+    """
+    t_start = time.time()
+    base = base_url.rstrip("/")
+    try:
+        live = http_get(base + "/manifest.json", retries=2, timeout=(10, 30)).json()
+    except Exception as exc:  # noqa: BLE001
+        log(f"Skip-check: could not fetch live manifest ({exc}); running full GRIB2 build")
+        return False
+
+    if not isinstance(live, dict):
+        log("Skip-check: live manifest is not a JSON object; running full GRIB2 build")
+        return False
+
+    live_cycle = str(live.get("cycle", ""))
+    live_layers = live.get("layers") if isinstance(live.get("layers"), dict) else {}
+    live_frames = live.get("frames") if isinstance(live.get("frames"), list) else []
+
+    if live_cycle != cycle:
+        log(f"Skip-check: live cycle is {live_cycle or '<none>'} != target {cycle}; running full GRIB2 build")
+        return False
+    if live.get("horizonHours") != MAX_FH:
+        log(f"Skip-check: horizonHours mismatch ({live.get('horizonHours')} != {MAX_FH}); running full GRIB2 build")
+        return False
+    if live.get("bbox") != BBOX:
+        log("Skip-check: bbox mismatch; running full GRIB2 build")
+        return False
+    if live.get("grid") != {"width": GRID_W, "height": GRID_H}:
+        log("Skip-check: grid mismatch; running full GRIB2 build")
+        return False
+    if len(live_frames) != len(fhs) or [int(fr.get("fh", -1)) for fr in live_frames] != fhs:
+        log("Skip-check: frame list mismatch; running full GRIB2 build")
+        return False
+    if set(live_layers.keys()) != set(LAYERS.keys()):
+        log("Skip-check: layer set mismatch; running full GRIB2 build")
+        return False
+
+    jobs: list[tuple[str, str]] = []
+    for lid, spec in LAYERS.items():
+        layer_entry = live_layers[lid]
+        expected_missing = [fh for fh in fhs if fh == 0 and spec["skip_fh0"]]
+        if sorted(int(x) for x in layer_entry.get("missingFrames", [])) != expected_missing:
+            log(f"Skip-check: missingFrames mismatch on {lid}; running full GRIB2 build")
+            return False
+        tmpl = str(layer_entry.get("pathTemplate", ""))
+        want_mode = "RGB" if spec["encoding"] == "uv_rg" else "L"
+        skip_set = set(expected_missing)
+        for fh in fhs:
+            if fh in skip_set:
+                continue
+            rel = tmpl.replace("{fh}", f"{fh:02d}")
+            if not rel.startswith(f"hrrr/{cycle}/") or ".." in rel:
+                log(f"Skip-check: unexpected path {rel}; running full GRIB2 build")
+                return False
+            jobs.append((rel, want_mode))
+
+    hrrr_dir = os.path.join(out_dir, "hrrr")
+    cycle_dir = os.path.join(hrrr_dir, cycle)
+    if os.path.isdir(cycle_dir):
+        shutil.rmtree(cycle_dir)
+    os.makedirs(cycle_dir, exist_ok=True)
+
+    def grab_and_verify(job: tuple[str, str]) -> None:
+        rel, want_mode = job
+        data = http_get(f"{base}/{rel}", retries=3, timeout=(10, 45)).content
+        if not data:
+            raise RuntimeError(f"empty PNG response for {rel}")
+        dest_path = os.path.join(out_dir, rel)
+        os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+        tmp_path = dest_path + ".tmp"
+        with open(tmp_path, "wb") as fh_out:
+            fh_out.write(data)
+        os.replace(tmp_path, dest_path)
+        with Image.open(dest_path) as im:
+            im.load()
+            if im.mode != want_mode or im.size != (GRID_W, GRID_H):
+                raise RuntimeError(f"bad mirrored PNG {rel}: {im.mode} {im.size}")
+
+    try:
+        with cf.ThreadPoolExecutor(max_workers=workers) as pool:
+            futs = [pool.submit(grab_and_verify, job) for job in jobs]
+            for fut in cf.as_completed(futs):
+                fut.result()
+
+        os.makedirs(out_dir, exist_ok=True)
+        tmp_manifest = os.path.join(out_dir, "manifest.json.tmp")
+        with open(tmp_manifest, "w", encoding="utf-8") as fh_out:
+            json.dump(live, fh_out, indent=2)
+            fh_out.write("\n")
+        os.replace(tmp_manifest, os.path.join(out_dir, "manifest.json"))
+    except Exception as exc:  # noqa: BLE001
+        log(f"Skip-check: mirror failed ({exc}); removing {cycle_dir} and falling back to full GRIB2 build")
+        shutil.rmtree(cycle_dir, ignore_errors=True)
+        return False
+
+    log(f"Cycle {cycle} already live on mirror — mirrored {len(jobs)} PNGs in {time.time() - t_start:.1f}s (skipped GRIB2 rebuild)")
+    return True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, help="output directory (manifest.json + hrrr/<cycle>/...)")
@@ -586,6 +696,7 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=6, help="concurrent frame workers")
     ap.add_argument("--mirror-from", help="base URL of the live site; its current cycle is copied into --out first")
     ap.add_argument("--keep", type=int, default=KEEP_CYCLES, help="cycles to retain in --out")
+    ap.add_argument("--force-rebuild", action="store_true", help="rebuild GRIB2 frames even if target cycle is already live on --mirror-from")
     args = ap.parse_args()
     if args.step < 1 or MAX_FH % args.step != 0:
         sys.exit("--step must divide 48 (1,2,3,4,6,8,12,16,24,48)")
@@ -599,6 +710,11 @@ def main() -> int:
     fhs = list(range(0, MAX_FH + 1, args.step))
     hrrr_dir = os.path.join(args.out, "hrrr")
     cycle_dir = os.path.join(hrrr_dir, cycle)
+
+    if args.mirror_from and not args.force_rebuild:
+        if try_mirror_unchanged_cycle(args.mirror_from, args.out, cycle, fhs, args.workers):
+            prune_old_cycles(hrrr_dir, max(args.keep, 1))
+            return 0
     if os.path.isdir(cycle_dir):
         shutil.rmtree(cycle_dir)
     os.makedirs(cycle_dir)
